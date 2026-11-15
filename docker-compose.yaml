@@ -1,0 +1,28 @@
+# The remote mode, for Coolify (Docker Compose build pack) or plain `docker compose`.
+# Fork-only: see docs/remote.md for the Cloudflare Access and Coolify settings.
+#
+# One container per Leclerc Drive account, and one container per volume: never two replicas.
+services:
+  leclerc-drive:
+    build: .
+    restart: unless-stopped
+    # A fixed name: Chrome ties its profile to the host name.
+    hostname: leclerc-drive
+    environment:
+      # Cloudflare Zero Trust team name, and the AUD tag of the Access application in front.
+      # The server does not start without them.
+      LECLERC_ACCESS_TEAM: ${LECLERC_ACCESS_TEAM:?}
+      LECLERC_ACCESS_AUD: ${LECLERC_ACCESS_AUD:?}
+      # 1: /login shows the Chrome window (to log into Leclerc Drive). 0: off.
+      LECLERC_LOGIN_UI: ${LECLERC_LOGIN_UI:-1}
+      TZ: ${TZ:-Europe/Paris}
+    # The one port: the proxy (Coolify's Traefik) sends the domain here. Nothing is published.
+    expose:
+      - "8080"
+    volumes:
+      - leclerc-data:/home/node/.mcp-leclerc-drive
+    shm_size: 512mb
+    stop_grace_period: 20s
+
+volumes:
+  leclerc-data:
