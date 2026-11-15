@@ -1,5 +1,8 @@
 # mcp-leclerc-drive — notes for Claude
 
+> Fork `gschurck/mcp-leclerc-drive-http`: adds a remote (HTTP, container) mode in `src/remote/`. Read
+> [docs/remote.md](docs/remote.md) first: its fork rules replace the ones below where they differ.
+
 Standalone, hardened continuation of [skunkobi/mcp-leclerc-drive](https://github.com/skunkobi/mcp-leclerc-drive)
 (v0.3.0, commit `ac341d7`, MIT, unmaintained since July 2026). The upstream history is kept;
 remote `upstream` = skunkobi (push disabled), `origin` = `lborruto/mcp-leclerc-drive` (public).
