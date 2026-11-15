@@ -75,6 +75,9 @@ const usuals = new Usuals();
 // (and noPR) from just a store id the user picked.
 const lastFound = new Map<string, FoundStore>();
 
+// One server per connection: stdio has one, the remote mode (src/remote/) one per request, all
+// over the state above. The body is left unindented on purpose, to keep the diff with upstream small.
+function buildServer(): McpServer {
 const server = new McpServer(
   { name: "mcp-leclerc-drive", version: pkg.version },
   {
@@ -490,6 +493,9 @@ server.registerPrompt(
   }),
 );
 
+return server;
+}
+
 /** Close the server's tab when the MCP client goes away; Chrome and its login stay. */
 let closing = false;
 async function shutdown() {
@@ -500,6 +506,15 @@ async function shutdown() {
 }
 
 async function main() {
+  // Remote mode (this fork): HTTP behind Cloudflare Access instead of stdio. See docs/remote.md.
+  if (process.env.LECLERC_HTTP_PORT?.trim()) {
+    const { serveRemote, LOGIN_PAGE } = await import("./remote/serve.js");
+    process.on("SIGINT", () => void shutdown());
+    process.on("SIGTERM", () => void shutdown());
+    await serveRemote({ buildServer, version: pkg.version, openLogin: () => browser.open(LOGIN_PAGE) });
+    return;
+  }
+  const server = buildServer();
   const transport = new StdioServerTransport();
   transport.onclose = () => void shutdown();
   process.stdin.on("end", () => void shutdown());

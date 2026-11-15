@@ -353,6 +353,15 @@ export class ChromeSession {
     this.landedUrl = "";
   }
 
+  /**
+   * Start Chrome if needed and put the tab on `page`, without fetching anything: what the remote
+   * mode's login screen shows (src/remote/).
+   */
+  async open(page: PageTarget): Promise<void> {
+    await this.ensureLaunched();
+    await this.ensurePage(page);
+  }
+
   /** The tab's real URL, as the page itself reports it. */
   private async locationHref(): Promise<string> {
     const r = await this.cdp("Runtime.evaluate", {
