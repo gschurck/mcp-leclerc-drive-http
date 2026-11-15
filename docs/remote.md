@@ -27,10 +27,16 @@ noVNC, Chromium 156 (French, `navigator.webdriver` false) and the refusal of any
 Access assertion. Not checked, because it needs your Cloudflare account, your Leclerc account and
 a home IP address:
 
-1. **Claude with Access's Managed OAuth.** Cloudflare documents the feature; I found no statement
-   from either side that Claude's connector works with it. If it does not, the fallback is an
-   OAuth server inside this server (`mcpAuthRouter` from the MCP SDK), with Access kept on
-   `/login`.
+1. **Claude with Access's Managed OAuth, and the evidence is against it.** This setup uses a plain
+   self-hosted Access application with Managed OAuth, not an MCP server portal. In June 2026,
+   three people reported that claude.ai (web, phone, desktop) failed to connect to exactly that,
+   while Claude Code worked ([anthropics/claude-ai-mcp#410](https://github.com/anthropics/claude-ai-mcp/issues/410),
+   closed without a fix; one of them traced it to Access requiring the RFC 8707 `resource`
+   parameter). It may have changed since. Cloudflare only documents Claude with a portal, which
+   caps tool calls at 60 seconds. Test *Connect* first; if it fails with "Authorization with the
+   MCP server failed", the fallback is an OAuth server inside this server (`mcpAuthRouter` from
+   the MCP SDK) whose login step stays behind Access, with Access bypassed on the paths Claude's
+   servers call and kept on `/login`.
 2. **DataDome with a containerised Chromium.** The display is software-rendered, which a
    fingerprint can show. Your home IP address is the one you already browse from.
 3. **How long a Leclerc login lasts** in the container before `/login` is needed again.
