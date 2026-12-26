@@ -224,6 +224,7 @@ test("remote: the login screen is relayed to noVNC, files and WebSocket, for the
     const page = await fetch(`${base}${location}`, { headers });
     assert.equal(page.status, 200);
     assert.equal(await page.text(), "<p>noVNC</p>");
+    assert.equal(page.headers.get("cache-control"), "no-cache", "an updated noVNC is picked up at once");
     assert.equal((await fetch(`${base}/login/absent.js`, { headers })).status, 404);
     assert.equal((await fetch(`${base}/login/vnc.html`, { method: "POST", headers })).status, 405);
     assert.equal(opened, 1, "only the entry page starts Chrome");

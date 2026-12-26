@@ -23,6 +23,14 @@ RUN apt-get update \
       tini tzdata ca-certificates procps \
     && rm -rf /var/lib/apt/lists/*
 
+# noVNC tests H.264 decoding before anything else, with no time limit: in a browser whose decoder
+# never answers, the login page loads forever. Skip the test; the other image formats are used.
+# This also removes its top-level await, which older browsers cannot parse. The build fails if
+# noVNC changes that line.
+RUN f=/usr/share/novnc/core/util/browser.js \
+    && sed -i 's/^supportsWebCodecsH264Decode = await .*;$/supportsWebCodecsH264Decode = false;/' "$f" \
+    && grep -q '^supportsWebCodecsH264Decode = false;$' "$f"
+
 WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules

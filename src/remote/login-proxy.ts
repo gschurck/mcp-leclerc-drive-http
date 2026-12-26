@@ -60,7 +60,8 @@ export function proxyLoginPage(req: IncomingMessage, res: ServerResponse, port: 
   const upstream = request(
     { host: UPSTREAM_HOST, port, path, method: req.method, headers: forwardedHeaders(req) },
     (up) => {
-      res.writeHead(up.statusCode ?? 502, up.headers);
+      // Without this, Cloudflare and the browser keep noVNC's old files for hours after an update.
+      res.writeHead(up.statusCode ?? 502, { ...up.headers, "cache-control": "no-cache" });
       up.pipe(res);
     },
   );
