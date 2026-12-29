@@ -15,6 +15,10 @@ fi
 # this, the next Chrome refuses the profile. One container per volume, so nothing else holds it.
 rm -f "$PROFILE/SingletonLock" "$PROFILE/SingletonCookie" "$PROFILE/SingletonSocket"
 
+# Same for the display: a container killed and started again (a power cut, a reboot) keeps its
+# /tmp, and Xvnc refuses to start when the old lock names a process id that is in use again.
+rm -f "/tmp/.X${DISPLAY#:}-lock" "/tmp/.X11-unix/X${DISPLAY#:}"
+
 # The display is a VNC server too. It listens on the loopback only, hence no password: the only
 # way in is the server's /login, behind Cloudflare Access.
 Xvnc "$DISPLAY" -geometry "${LECLERC_SCREEN:-1280x800}" -depth 24 \
